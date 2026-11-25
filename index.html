@@ -456,7 +456,7 @@
 
   // ============ REGLAS DE LA JORNADA ============
   const STD = 480;                                  // jornada estándar: 8 h en minutos
-  const NOCT_DESDE = 22 * 60, NOCT_HASTA = 6 * 60;  // franja nocturna 22:00–06:00
+  const NOCT_DESDE = 22 * 60, NOCT_HASTA = 5 * 60;  // franja nocturna 22:00–05:00 (entre 05:00 y 06:00 es extra normal)
   const VENTANA = { manana: [360, 840], tarde: [840, 1320], partida: [480, 990] };
   // Ciclo de rotación: la semana del 16 de noviembre de 2026 es de tarde; las semanas alternan.
   // Ciclos de rotación: cada uno arranca en su semana y alterna mañanas y tardes.
@@ -1136,7 +1136,7 @@
       ["Horas trabajadas", `${hh(tot.trab)} h`],
       ["Normal", `${hh(tot.norm)} h`],
       ["Extra normal", `${hh(tot.ext)} h`],
-      ["Nocturna (22:00 a 06:00)", `${hh(tot.noct)} h`],
+      ["Nocturna (22:00 a 05:00)", `${hh(tot.noct)} h`],
       ["Fin de semana y festivo", `${hh(tot.fest)} h`],
       ["Saldo del mes", `${signo(tot.saldoMes)} h`],
       ["Días cerrados", String(tot.dias)],

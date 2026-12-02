@@ -705,12 +705,13 @@
       b.append(n, s);
       if (c.cerrado && !c.ausencia && c.saldo >= 0) {
         // Varios tipos de horas en el mismo día: cuadrado dividido en diagonal.
-        const cats = [];
-        if (c.normal) cats.push("--c-normal");
-        if (c.extra) cats.push("--c-extra");
-        if (c.noct) cats.push("--c-noct");
-        if (c.sab) cats.push("--c-sab");
-        if (c.fest) cats.push("--c-fest");
+        // Solo horas extra si las hay (sin mezclar lo normal); si no, normal en verde.
+        const extras = [];
+        if (c.extra) extras.push("--c-extra");
+        if (c.noct) extras.push("--c-noct");
+        if (c.sab) extras.push("--c-sab");
+        if (c.fest) extras.push("--c-fest");
+        const cats = extras.length ? extras : ["--c-normal"];
         if (cats.length > 1) {
           const paso = 100 / cats.length;
           const tramos = cats.map((v, i) => `var(${v}) ${i * paso}%, var(${v}) ${(i + 1) * paso}%`).join(", ");
@@ -776,10 +777,16 @@
       const d = document.createElement("div"); d.className = "d"; d.textContent = label(id);
       const t = document.createElement("div"); t.className = "t";
       if (r.tipo === "falta") t.textContent = "Sin fichaje";
-      else if (c.ausencia) t.textContent = TIPOS_AUS[r.tipo];
+      else if (c.ausencia) t.textContent = "";
       else if (c.abierto) t.textContent = `${r.entrada} → abierta`;
       else t.textContent = `${r.entrada} → ${r.salida}`;
       left.append(d, t);
+      if (!c.ausencia && c.cerrado && r.tipo !== "falta") {
+        // Total trabajado en horas decimales: 2 h, 4,5 h, 8,58 h.
+        const tot = document.createElement("div"); tot.className = "t";
+        tot.textContent = `${(Math.round(c.worked / 6) / 10).toString().replace(".", ",")} h`;
+        left.append(tot);
+      }
       if (!c.ausencia && c.cerrado && c.saldo < 0) {
         const mt = document.createElement("div"); mt.className = "small";
         if (r.motivo && r.motivo.tipo) {
@@ -793,18 +800,13 @@
       }
       const right = document.createElement("span"); right.className = "r";
       if (c.ausencia) {
-        const w = document.createElement("span"); w.className = "w"; w.textContent = "8 h";
-        const n = document.createElement("span"); n.className = "muted small"; n.textContent = "neutral";
-        right.append(w, n);
+        const w = document.createElement("span"); w.className = "w"; w.textContent = TIPOS_AUS[r.tipo];
+        right.append(w);
       } else if (c.cerrado) {
-        // Solo el desglose por tipo de hora, sin total.
-        const tipos = [["--c-normal", "Normal", c.normal], ["--c-extra", "Extra", c.extra],
-                       ["--c-noct", "Nocturna", c.noct], ["--c-sab", "Sábado", c.sab], ["--c-fest", "Dom./festivo", c.fest]];
+        // Solo las horas extra, por tipo (las normales no se muestran).
+        const tipos = [["--c-extra", "Extra", c.extra], ["--c-noct", "Nocturna", c.noct],
+                       ["--c-sab", "Sábado", c.sab], ["--c-fest", "Dom./festivo", c.fest]];
         const lineas = tipos.filter(([, , m]) => m > 0);
-        if (!lineas.length) {
-          const z = document.createElement("span"); z.className = "muted small"; z.textContent = "sin horas";
-          right.append(z);
-        }
         for (const [color, nombre, m] of lineas) {
           const l = document.createElement("span"); l.className = "tl";
           const dot = document.createElement("i"); dot.style.background = `var(${color})`;

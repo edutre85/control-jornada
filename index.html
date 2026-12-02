@@ -18,7 +18,7 @@
     --bg: #16181d; --surface: #20232b; --surface2: #2a2e38; --fg: #e9ebf0; --muted: #9aa0ad; --line: #2c303a;
     --accent: #f5b335; --accent-fg: #16181d;
     --ent: #2ec4b6; --ent-fg: #06201d; --sal: #f472b6; --sal-fg: #2a0f1c;
-    --c-normal: #2f8f6b; --c-extra: #f5b335; --c-noct: #8d75d6; --c-fest: #c2412d; --c-aus: #3d6fd1;
+    --c-normal: #2f8f6b; --c-extra: #f5b335; --c-noct: #8d75d6; --c-fest: #c2412d; --c-sab: #9a5b2e; --c-aus: #3d6fd1;
     --neg: #f08a73; --pos: #5fd3a0;
     --falta-bg: #ffffff; --falta-stripe: #f6d5cf;
     color-scheme: dark;
@@ -110,6 +110,7 @@
   .day.extra { background: var(--c-extra); color: #1d1c1a; border-color: transparent; }
   .day.noct { background: var(--c-noct); color: #fff; border-color: transparent; }
   .day.fest { background: var(--c-fest); color: #fff; border-color: transparent; }
+  .day.sab { background: var(--c-sab); color: #fff; border-color: transparent; }
   .day.aus { background: var(--c-aus); color: #fff; border-color: transparent; }
   .day.abierto { border: 2px dashed var(--muted); }
   .day.festivo { color: var(--c-fest); border-color: var(--c-fest); }
@@ -145,6 +146,8 @@
   }
   .row .d { font-weight: 600; text-transform: capitalize; white-space: nowrap; }
   .row .hx { white-space: nowrap; }
+  .row .r .tl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; font-size: 12px; }
+  .row .r .tl i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
   .row .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
   .row .r { text-align: right; font-variant-numeric: tabular-nums; display: grid; gap: 2px; font-size: 13px; }
   .row .r .w { font-weight: 600; font-size: 15px; }
@@ -280,7 +283,9 @@
         <span><i style="background:var(--c-normal)"></i>Normal</span>
         <span><i style="background:var(--c-extra)"></i>Extra normal</span>
         <span><i style="background:var(--c-noct)"></i>Nocturna</span>
-        <span><i style="background:var(--c-fest)"></i>Fin de semana o festivo trabajado</span>
+        <span><i style="background:var(--c-sab)"></i>Sábado trabajado</span>
+        <span><i style="background:var(--c-fest)"></i>Domingo o festivo trabajado</span>
+        <span><i style="background:linear-gradient(135deg,var(--c-normal) 50%,var(--c-extra) 50%)"></i>Dos tipos de horas en el mismo día</span>
         <span><i style="background:var(--c-aus)"></i>Ausencia</span>
         <span><i style="border:2px dashed var(--muted)"></i>Sin cerrar</span>
         <span><i style="background:repeating-linear-gradient(45deg,var(--falta-stripe) 0 3px,var(--falta-bg) 3px 6px);border:2px dashed var(--c-fest)"></i>Horas no cumplidas</span>
@@ -304,7 +309,8 @@
         <div class="cell"><span class="label">Normal</span><span class="val num" id="s-norm">0 h</span></div>
         <div class="cell"><span class="label">Extra normal</span><span class="val num" id="s-ext">0 h</span></div>
         <div class="cell"><span class="label">Nocturna</span><span class="val num" id="s-noc">0 h</span></div>
-        <div class="cell"><span class="label">Fin de semana y festivo</span><span class="val num" id="s-fest">0 h</span></div>
+        <div class="cell"><span class="label">Sábado</span><span class="val num" id="s-sab">0 h</span></div>
+        <div class="cell"><span class="label">Domingo y festivo</span><span class="val num" id="s-fest">0 h</span></div>
         <div class="cell"><span class="label">Ausencias</span><span class="val num sm" id="s-aus">0</span></div>
         <div class="cell"><span class="label">Saldo del mes</span><span class="val num" id="s-mes">0 h</span></div>
         <div class="cell"><span class="label">Saldo total</span><span class="val num" id="s-total">0 h</span></div>
@@ -518,7 +524,7 @@
 
   // Devuelve minutos por categoría y saldo de un día. Usa el turno planificado de su semana.
   function clasificar(id, r, S) {
-    const c = { normal: 0, extra: 0, noct: 0, fest: 0, worked: 0, expected: 0, saldo: 0,
+    const c = { normal: 0, extra: 0, noct: 0, fest: 0, sab: 0, worked: 0, expected: 0, saldo: 0,
                 abierto: false, cerrado: false, ausencia: false };
     if (!r) return c;
     if (r.tipo === "falta") { // día laborable sin fichaje ni ausencia: jornada no cumplida
@@ -543,13 +549,13 @@
     for (const [x, y] of segs) {
       for (let m = x; m < y; m++) {
         const k = m % 1440;
-        if (!lab) c.fest++;
+        if (!lab) { if (parseISO(id).getDay() === 6) c.sab++; else c.fest++; }
         else if (k >= NOCT_DESDE || k < NOCT_HASTA) c.noct++;
         else if (k >= w0 && k < w1) c.normal++;
         else c.extra++;
       }
     }
-    c.worked = c.normal + c.extra + c.noct + c.fest;
+    c.worked = c.normal + c.extra + c.noct + c.fest + c.sab;
     c.expected = lab ? STD : 0;
     c.saldo = c.worked - c.expected;
     return c;
@@ -683,7 +689,7 @@
       else if (r && r.tipo && r.tipo !== "trabajo") { cls = "aus"; sub = TIPOS_AUS[r.tipo][0]; }
       else if (c.abierto) { cls = "abierto"; }
       else if (c.cerrado) {
-        cls = c.fest > 0 ? "fest" : c.noct > 0 ? "noct" : c.extra > 0 ? "extra" : "normal";
+        cls = c.fest > 0 ? "fest" : c.sab > 0 ? "sab" : c.noct > 0 ? "noct" : c.extra > 0 ? "extra" : "normal";
         sub = hDec(c.worked) + "h";
       } else if (FESTIVOS.has(id)) { cls = "festivo"; }
       else if (esFin(id)) { cls = "libre"; }
@@ -697,6 +703,23 @@
       const n = document.createElement("span"); n.className = "n"; n.textContent = d;
       const s = document.createElement("span"); s.className = "s"; s.textContent = sub;
       b.append(n, s);
+      if (c.cerrado && !c.ausencia && c.saldo >= 0) {
+        // Varios tipos de horas en el mismo día: cuadrado dividido en diagonal.
+        const cats = [];
+        if (c.normal) cats.push("--c-normal");
+        if (c.extra) cats.push("--c-extra");
+        if (c.noct) cats.push("--c-noct");
+        if (c.sab) cats.push("--c-sab");
+        if (c.fest) cats.push("--c-fest");
+        if (cats.length > 1) {
+          const paso = 100 / cats.length;
+          const tramos = cats.map((v, i) => `var(${v}) ${i * paso}%, var(${v}) ${(i + 1) * paso}%`).join(", ");
+          b.style.background = `linear-gradient(135deg, ${tramos})`;
+          b.style.borderColor = "transparent";
+          b.style.color = "#fff";
+          b.style.textShadow = "0 1px 2px rgba(0, 0, 0, .55)";
+        }
+      }
       b.addEventListener("click", () => openEditor(id));
       cal.append(b);
     }
@@ -704,7 +727,7 @@
 
   function renderResumen() {
     const mes = S.mes;
-    let norm = 0, ext = 0, noct = 0, fest = 0, trab = 0, saldoMes = 0, saldoTot = 0, dias = 0, abiertas = 0;
+    let norm = 0, ext = 0, noct = 0, fest = 0, sab = 0, trab = 0, saldoMes = 0, saldoTot = 0, dias = 0, abiertas = 0;
     const aus = { vacaciones: 0, permiso: 0, baja: 0, otra: 0 };
     let faltas = 0;
     for (const [id, r] of registros()) {
@@ -715,7 +738,7 @@
       if (c.ausencia) { aus[r.tipo] = (aus[r.tipo] || 0) + 1; continue; }
       if (c.abierto) { abiertas++; continue; }
       if (!c.cerrado) continue;
-      dias++; norm += c.normal; ext += c.extra; noct += c.noct; fest += c.fest; trab += c.worked; saldoMes += c.saldo;
+      dias++; norm += c.normal; ext += c.extra; noct += c.noct; fest += c.fest; sab += c.sab; trab += c.worked; saldoMes += c.saldo;
     }
     // Saldo total también debe incluir días de ausencia (saldo 0) y excluir abiertos: ya queda incluido.
     $("s-trab").textContent = hTxt(trab);
@@ -723,6 +746,7 @@
     $("s-ext").textContent = hTxt(ext);
     $("s-noc").textContent = hTxt(noct);
     $("s-fest").textContent = hTxt(fest);
+    $("s-sab").textContent = hTxt(sab);
     const nAus = aus.vacaciones + aus.permiso + aus.baja + aus.otra;
     $("s-aus").textContent = `${nAus} días`;
     const sm = $("s-mes"); sm.textContent = hTxt(saldoMes, true); sm.className = `val num ${saldoMes >= 0 ? "pos" : "neg"}`;
@@ -773,16 +797,19 @@
         const n = document.createElement("span"); n.className = "muted small"; n.textContent = "neutral";
         right.append(w, n);
       } else if (c.cerrado) {
-        const w = document.createElement("span"); w.className = "w"; w.textContent = hTxt(c.worked);
-        right.append(w);
-        if (c.saldo > 0) {
-          const e = document.createElement("span"); e.className = "pos hx"; e.textContent = `horas extra ${hTxt(c.saldo, true)}`;
-          const parts = [];
-          if (c.extra) parts.push(`extra ${hTxt(c.extra)}`);
-          if (c.noct) parts.push(`nocturna ${hTxt(c.noct)}`);
-          if (c.fest) parts.push(`fin de semana/festivo ${hTxt(c.fest)}`);
-          const p = document.createElement("span"); p.className = "muted small"; p.textContent = parts.join(" · ");
-          right.append(e, p);
+        // Solo el desglose por tipo de hora, sin total.
+        const tipos = [["--c-normal", "Normal", c.normal], ["--c-extra", "Extra", c.extra],
+                       ["--c-noct", "Nocturna", c.noct], ["--c-sab", "Sábado", c.sab], ["--c-fest", "Dom./festivo", c.fest]];
+        const lineas = tipos.filter(([, , m]) => m > 0);
+        if (!lineas.length) {
+          const z = document.createElement("span"); z.className = "muted small"; z.textContent = "sin horas";
+          right.append(z);
+        }
+        for (const [color, nombre, m] of lineas) {
+          const l = document.createElement("span"); l.className = "tl";
+          const dot = document.createElement("i"); dot.style.background = `var(${color})`;
+          const txt = document.createElement("span"); txt.textContent = `${nombre} ${hTxt(m)}`;
+          l.append(dot, txt); right.append(l);
         }
       } else {
         const tg = document.createElement("span"); tg.className = "neg"; tg.textContent = "Sin cerrar";
@@ -927,7 +954,7 @@
     const regs = registros();
     const ids = [...regs.keys()].filter(id => id.startsWith(S.mes)).sort();
     const cab = ["Fecha", "Día", "Tipo", "Entrada", "Pausa inicio", "Pausa fin", "Salida",
-                 "Normal (h)", "Extra normal (h)", "Nocturna (h)", "Fin de semana y festivo (h)", "Trabajadas (h)", "Saldo (h)"];
+                 "Normal (h)", "Extra normal (h)", "Nocturna (h)", "Sábado (h)", "Domingo y festivo (h)", "Trabajadas (h)", "Saldo (h)"];
     const filas = [cab.join(";")];
     for (const id of ids) {
       const r = regs.get(id);
@@ -936,7 +963,7 @@
       filas.push([id, parseISO(id).toLocaleDateString("es-ES", { weekday: "long" }), tipo,
         r.entrada || "", r.pausaIni || "", r.pausaFin || "", r.salida || "",
         c.cerrado && !c.ausencia ? hDec(c.normal) : "", c.cerrado && !c.ausencia ? hDec(c.extra) : "",
-        c.cerrado && !c.ausencia ? hDec(c.noct) : "", c.cerrado && !c.ausencia ? hDec(c.fest) : "",
+        c.cerrado && !c.ausencia ? hDec(c.noct) : "", c.cerrado && !c.ausencia ? hDec(c.sab) : "", c.cerrado && !c.ausencia ? hDec(c.fest) : "",
         c.cerrado && !c.ausencia ? hDec(c.worked) : "", c.cerrado && !c.ausencia ? hDec(c.saldo) : ""].join(";"));
     }
     const blob = new Blob(["﻿" + filas.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -1102,7 +1129,7 @@
 
   function datosMes(mes) {
     const filas = [];
-    const tot = { trab: 0, norm: 0, ext: 0, noct: 0, fest: 0, saldoMes: 0, saldoTot: 0, dias: 0, abiertas: 0,
+    const tot = { trab: 0, norm: 0, ext: 0, noct: 0, fest: 0, sab: 0, saldoMes: 0, saldoTot: 0, dias: 0, abiertas: 0,
                   aus: { vacaciones: 0, permiso: 0, baja: 0, otra: 0 } };
     for (const [id, r] of registros()) {
       const c = clasificar(id, r, S);
@@ -1114,7 +1141,7 @@
       if (c.abierto) { tot.abiertas++; continue; }
       if (!c.cerrado) continue;
       tot.dias++; tot.norm += c.normal; tot.ext += c.extra; tot.noct += c.noct;
-      tot.fest += c.fest; tot.trab += c.worked; tot.saldoMes += c.saldo;
+      tot.fest += c.fest; tot.sab += c.sab; tot.trab += c.worked; tot.saldoMes += c.saldo;
     }
     filas.sort((a, b) => (a.id < b.id ? -1 : 1));
     return { filas, tot };
@@ -1137,7 +1164,8 @@
       ["Normal", `${hh(tot.norm)} h`],
       ["Extra normal", `${hh(tot.ext)} h`],
       ["Nocturna (22:00 a 05:00)", `${hh(tot.noct)} h`],
-      ["Fin de semana y festivo", `${hh(tot.fest)} h`],
+      ["Sábado", `${hh(tot.sab)} h`],
+      ["Domingo y festivo", `${hh(tot.fest)} h`],
       ["Saldo del mes", `${signo(tot.saldoMes)} h`],
       ["Días cerrados", String(tot.dias)],
       ["Ausencias", `vacaciones ${tot.aus.vacaciones}, permisos ${tot.aus.permiso}, bajas ${tot.aus.baja}, otras ${tot.aus.otra}`]
@@ -1151,8 +1179,8 @@
     }
     yy += 6;
 
-    const cols = [["Fecha", 24], ["Tipo", 24], ["Entrada", 15], ["Pausa", 20], ["Salida", 15],
-                  ["Normal", 16], ["Extra", 16], ["Noct.", 16], ["Fin/fest.", 18], ["Saldo", 16]];
+    const cols = [["Fecha", 22], ["Tipo", 22], ["Entrada", 14], ["Pausa", 18], ["Salida", 14],
+                  ["Normal", 15], ["Extra", 15], ["Noct.", 15], ["Sáb.", 15], ["Dom/fest.", 17], ["Saldo", 13]];
     const cabecera = () => {
       doc.setFillColor(235, 233, 227); doc.rect(L, yy, 180, 7, "F");
       doc.setFont("helvetica", "bold"); doc.setFontSize(8);
@@ -1171,7 +1199,7 @@
       const pausa = r.pausaIni && r.pausaFin ? `${r.pausaIni}-${r.pausaFin}` : "";
       const vals = [
         fecha, tipo, r.entrada || "", pausa, r.salida || "",
-        cerr ? hh(c.normal) : "", cerr ? hh(c.extra) : "", cerr ? hh(c.noct) : "", cerr ? hh(c.fest) : "",
+        cerr ? hh(c.normal) : "", cerr ? hh(c.extra) : "", cerr ? hh(c.noct) : "", cerr ? hh(c.sab) : "", cerr ? hh(c.fest) : "",
         c.ausencia ? "0,00" : cerr ? signo(c.saldo) : ""
       ];
       let x = L + 1.5;

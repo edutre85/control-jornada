@@ -202,9 +202,11 @@
     background: var(--surface); border-top: 1px solid var(--line);
   }
   .tabs button {
-    font: 600 13px Inter, system-ui, sans-serif; color: var(--muted);
+    font: 600 12px Inter, system-ui, sans-serif; color: var(--muted); white-space: nowrap;
+    padding: 0 2px; letter-spacing: 0;
     background: transparent; border: 0; border-radius: 12px; min-height: 48px; cursor: pointer;
   }
+  #mes-res { width: 170px; }
   .tabs button[aria-selected="true"] { color: var(--fg); background: var(--surface2); box-shadow: inset 0 -2px 0 var(--accent); }
   .tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
   @media (max-width: 380px) {
@@ -309,6 +311,7 @@
     <section class="card" aria-labelledby="t-resumen">
       <div class="sec-head">
         <h2 id="t-resumen">Cómputo del mes</h2>
+        <input class="month" id="mes-res" type="month" aria-label="Mes a consultar">
         <button class="btn ghost" id="btn-csv" type="button">Exportar CSV</button>
       </div>
       <div class="resumen">
@@ -809,6 +812,7 @@
 
   function renderResumen() {
     const mes = S.mes;
+    $("mes-res").value = S.mes;
     let norm = 0, ext = 0, noct = 0, fest = 0, sab = 0, trab = 0, saldoMes = 0, saldoTot = 0, dias = 0, abiertas = 0;
     const aus = { vacaciones: 0, permiso: 0, baja: 0, otra: 0 };
     let faltas = 0;
@@ -1488,6 +1492,11 @@
     }
   }
 
+  $("mes-res").addEventListener("change", e => {
+    if (!e.target.value) return;
+    S.mes = e.target.value;
+    renderAll();
+  });
   $("a-modo").addEventListener("change", mostrarBloquesTurno);
   $("btn-ajustes").addEventListener("click", guardarAjustes);
 

@@ -184,12 +184,11 @@
   .dlg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
   .dlg-actions .wide { grid-column: 1 / -1; }
 
-  .logo { height: 56px; width: auto; align-self: flex-start; opacity: .9; flex: 0 0 auto; }
   .who { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: -6px; }
   .app > .panel { display: grid; gap: 16px; min-width: 0; }
   .tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
     padding: 6px max(10px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px));
     background: var(--surface); border-top: 1px solid var(--line);
   }
@@ -214,7 +213,6 @@
       <h1>Control de jornada</h1>
       <div class="muted small" id="hoy"></div>
     </div>
-    <img class="logo" alt="Sendin" src="data:image/png;base64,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">
   </header>
 
   <div class="who" id="quien" hidden>
@@ -356,6 +354,75 @@
     </section>
 
     </div>
+
+    <div class="panel" id="p-ajustes">
+    <section class="card">
+      <div class="sec-head"><h2>Mi turno habitual</h2></div>
+      <div class="form">
+        <div class="field">
+          <label for="a-modo">Tipo de turno</label>
+          <select class="sel" id="a-modo">
+            <option value="rotacion">Rotación entre mañanas y tardes</option>
+            <option value="fijo">Turno fijo</option>
+          </select>
+        </div>
+        <div class="field" id="bloque-fijo" hidden>
+          <label for="a-fijo">Turno fijo</label>
+          <select class="sel" id="a-fijo">
+            <option value="manana">Mañanas</option>
+            <option value="tarde">Tardes</option>
+            <option value="partida">Partido</option>
+          </select>
+        </div>
+        <div class="field" id="bloque-ancla">
+          <label>Semana de inicio de la rotación</label>
+          <div class="two">
+            <input id="a-ancla-fecha" type="date" aria-label="Fecha de una semana de referencia">
+            <select class="sel" id="a-ancla-turno" aria-label="Turno de esa semana">
+              <option value="manana">Mañanas</option>
+              <option value="tarde">Tardes</option>
+            </select>
+          </div>
+          <span class="hint">Elige cualquier día de una semana y el turno que te tocó. Las semanas siguientes alternan. Un turno fijo sustituye a esta rotación.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><h2>Horario de cada turno</h2></div>
+      <div class="form">
+        <div class="field"><label>Mañanas</label><div class="two"><input id="v-manana-ini" type="time" aria-label="Entrada mañanas"><input id="v-manana-fin" type="time" aria-label="Salida mañanas"></div></div>
+        <div class="field"><label>Tardes</label><div class="two"><input id="v-tarde-ini" type="time" aria-label="Entrada tardes"><input id="v-tarde-fin" type="time" aria-label="Salida tardes"></div></div>
+        <div class="field"><label>Partido</label><div class="two"><input id="v-partida-ini" type="time" aria-label="Entrada partido"><input id="v-partida-fin" type="time" aria-label="Salida partido"></div><span class="hint">La pausa para comer se descuenta al fichar, no en este horario.</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><h2>Franja nocturna</h2></div>
+      <div class="form">
+        <div class="two">
+          <div class="field"><label for="n-desde">Desde</label><input id="n-desde" type="time"></div>
+          <div class="field"><label for="n-hasta">Hasta</label><input id="n-hasta" type="time"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><h2>Festivos</h2></div>
+      <div class="form">
+        <div class="field">
+          <label for="a-festivos">Una fecha por línea (AAAA-MM-DD)</label>
+          <textarea id="a-festivos" rows="8" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)"></textarea>
+          <span class="hint">Incluye los festivos nacionales, autonómicos y locales de tu centro, y los días que cuenten como festivo.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="err" id="a-err" role="alert"></div>
+      <button class="btn primary" id="btn-ajustes" type="button" style="width:100%">Guardar ajustes</button>
+    </section>
+    </div>
   </main>
 
   <nav class="tabs" id="tabs" role="tablist" hidden>
@@ -363,6 +430,7 @@
     <button type="button" data-tab="cal" role="tab">Calendario</button>
     <button type="button" data-tab="res" role="tab">Mes</button>
     <button type="button" data-tab="datos" role="tab">Datos</button>
+    <button type="button" data-tab="ajustes" role="tab">Ajustes</button>
   </nav>
 </div>
 
@@ -462,8 +530,8 @@
 
   // ============ REGLAS DE LA JORNADA ============
   const STD = 480;                                  // jornada estándar: 8 h en minutos
-  const NOCT_DESDE = 22 * 60, NOCT_HASTA = 5 * 60;  // franja nocturna 22:00–05:00 (entre 05:00 y 06:00 es extra normal)
-  const VENTANA = { manana: [360, 840], tarde: [840, 1320], partida: [480, 990] };
+  let NOCT_DESDE = 22 * 60, NOCT_HASTA = 5 * 60;  // franja nocturna por defecto 22:00–05:00 (entre 05:00 y 06:00 es extra normal)
+  let VENTANA = { manana: [360, 840], tarde: [840, 1320], partida: [480, 990] };
   // Ciclo de rotación: la semana del 16 de noviembre de 2026 es de tarde; las semanas alternan.
   // Ciclos de rotación: cada uno arranca en su semana y alterna mañanas y tardes.
   const ANCLAS = [
@@ -471,7 +539,7 @@
     { lunes: "2027-01-04", turno: "tarde" }
   ];
   // Festivos 2026 (rojo, azul y verde del calendario laboral).
-  const FESTIVOS = new Set([
+  let FESTIVOS = new Set([
     "2026-01-01","2026-01-05","2026-01-06","2026-04-02","2026-04-03","2026-04-23",
     "2026-05-01","2026-07-13","2026-07-14","2026-08-15","2026-10-12","2026-11-01",
     "2026-11-02","2026-12-06","2026-12-07","2026-12-08","2026-12-21","2026-12-22",
@@ -503,9 +571,12 @@
   const esFin = s => { const w = parseISO(s).getDay(); return w === 0 || w === 6; };
   const esFestivo = s => FESTIVOS.has(s) || esFin(s);
   const laborable = s => !esFestivo(s);
+  let TURNO_CFG = { modo: "rotacion", fijo: "manana", ancla: null };
   const turnoBase = lunes => {
-    let a = ANCLAS[0];
-    for (const x of ANCLAS) if (x.lunes <= lunes) a = x;
+    if (TURNO_CFG.modo === "fijo") return TURNO_CFG.fijo;
+    const anclas = TURNO_CFG.ancla ? [TURNO_CFG.ancla] : ANCLAS;
+    let a = anclas[0];
+    for (const x of anclas) if (x.lunes <= lunes) a = x;
     const semanas = Math.round((parseISO(lunes) - parseISO(a.lunes)) / 604800000);
     const par = ((semanas % 2) + 2) % 2 === 0;
     return par ? a.turno : (a.turno === "tarde" ? "manana" : "tarde");
@@ -590,7 +661,7 @@
     busy: false,
     confirmDel: false
   };
-  let uid = null, unsubJ = null, unsubS = null, db = null, auth = null;
+  let uid = null, unsubJ = null, unsubS = null, unsubA = null, db = null, auth = null;
 
   function toast(msg) {
     const t = $("toast");
@@ -1165,7 +1236,7 @@
       ["Horas trabajadas", `${hh(tot.trab)} h`],
       ["Normal", `${hh(tot.norm)} h`],
       ["Extra normal", `${hh(tot.ext)} h`],
-      ["Nocturna (22:00 a 05:00)", `${hh(tot.noct)} h`],
+      [`Nocturna (${minToHM(NOCT_DESDE)} a ${minToHM(NOCT_HASTA)})`, `${hh(tot.noct)} h`],
       ["Sábado", `${hh(tot.sab)} h`],
       ["Domingo y festivo", `${hh(tot.fest)} h`],
       ["Saldo del mes", `${signo(tot.saldoMes)} h`],
@@ -1334,9 +1405,81 @@
     window.scrollTo({ top: 0 });
   }
   for (const b of document.querySelectorAll(".tabs button")) {
-    b.addEventListener("click", () => mostrarPanel(b.dataset.tab));
+    b.addEventListener("click", () => { mostrarPanel(b.dataset.tab); if (b.dataset.tab === "ajustes") fillAjustes(); });
   }
   mostrarPanel("hoy");
+
+  // ============ AJUSTES DEL USUARIO ============
+  const minToHM = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+  // Aplica los ajustes guardados; lo que no esté guardado conserva el valor por defecto.
+  function applyConfig(d) {
+    TURNO_CFG = { modo: d.turno?.modo || "rotacion", fijo: d.turno?.fijo || "manana", ancla: d.turno?.ancla || null };
+    if (d.ventanas) VENTANA = { manana: d.ventanas.manana, tarde: d.ventanas.tarde, partida: d.ventanas.partida };
+    if (d.nocturna) { NOCT_DESDE = toMin(d.nocturna.desde); NOCT_HASTA = toMin(d.nocturna.hasta); }
+    if (Array.isArray(d.festivos)) FESTIVOS = new Set(d.festivos);
+  }
+
+  function mostrarBloquesTurno() {
+    const fijo = $("a-modo").value === "fijo";
+    $("bloque-fijo").hidden = !fijo;
+    $("bloque-ancla").hidden = fijo;
+  }
+
+  function fillAjustes() {
+    $("a-modo").value = TURNO_CFG.modo;
+    $("a-fijo").value = TURNO_CFG.fijo;
+    const a = TURNO_CFG.ancla || ANCLAS[ANCLAS.length - 1];
+    $("a-ancla-fecha").value = a.lunes;
+    $("a-ancla-turno").value = a.turno;
+    for (const t of ["manana", "tarde", "partida"]) {
+      $(`v-${t}-ini`).value = minToHM(VENTANA[t][0]);
+      $(`v-${t}-fin`).value = minToHM(VENTANA[t][1]);
+    }
+    $("n-desde").value = minToHM(NOCT_DESDE);
+    $("n-hasta").value = minToHM(NOCT_HASTA);
+    $("a-festivos").value = [...FESTIVOS].sort().join("\n");
+    $("a-err").textContent = "";
+    mostrarBloquesTurno();
+  }
+
+  async function guardarAjustes() {
+    const err = $("a-err");
+    err.textContent = "";
+    const modo = $("a-modo").value;
+    const lunes = $("a-ancla-fecha").value;
+    const ventanas = {};
+    for (const t of ["manana", "tarde", "partida"]) {
+      const ini = $(`v-${t}-ini`).value, fin = $(`v-${t}-fin`).value;
+      if (!ini || !fin) { err.textContent = "Indica entrada y salida de cada turno."; return; }
+      if (toMin(fin) <= toMin(ini)) { err.textContent = "La salida de cada turno debe ser posterior a la entrada."; return; }
+      ventanas[t] = [toMin(ini), toMin(fin)];
+    }
+    const desde = $("n-desde").value, hasta = $("n-hasta").value;
+    if (!desde || !hasta) { err.textContent = "Indica el inicio y el fin de la franja nocturna."; return; }
+    if (modo === "rotacion" && !lunes) { err.textContent = "Indica una semana de referencia para la rotación."; return; }
+    const festivos = $("a-festivos").value.split(/\s+/).map(x => x.trim()).filter(Boolean);
+    if (festivos.some(f => !/^\d{4}-\d{2}-\d{2}$/.test(f))) { err.textContent = "Los festivos deben escribirse como AAAA-MM-DD, uno por línea."; return; }
+    const data = {
+      turno: {
+        modo,
+        fijo: $("a-fijo").value,
+        ancla: modo === "rotacion" ? { lunes: mondayOf(lunes), turno: $("a-ancla-turno").value } : null
+      },
+      ventanas,
+      nocturna: { desde, hasta },
+      festivos: [...new Set(festivos)].sort()
+    };
+    try {
+      await setDoc(doc(db, "users", uid, "ajustes", "config"), data);
+      toast("Ajustes guardados");
+    } catch (e) {
+      err.textContent = `No se pudieron guardar: ${e.code || e.message}`;
+    }
+  }
+
+  $("a-modo").addEventListener("change", mostrarBloquesTurno);
+  $("btn-ajustes").addEventListener("click", guardarAjustes);
 
   // ============ SESIÓN ============
   function mostrar(vista) {
@@ -1354,6 +1497,9 @@
     unsubS = onSnapshot(collection(db, "users", uid, "semanas"),
       snap => { S.semanas = new Map(snap.docs.map(d => [d.id, d.data()])); renderAll(); },
       err => notice(`Error al leer los turnos: ${err.code || err.message}`));
+    unsubA = onSnapshot(doc(db, "users", uid, "ajustes", "config"),
+      snap => { applyConfig(snap.exists() ? snap.data() : {}); renderAll(); },
+      err => notice(`Error al leer los ajustes: ${err.code || err.message}`));
   }
 
   const configurado = firebaseConfig.apiKey !== "PEGAR_AQUI";
@@ -1376,6 +1522,7 @@
     onAuthStateChanged(auth, user => {
       if (unsubJ) { unsubJ(); unsubJ = null; }
       if (unsubS) { unsubS(); unsubS = null; }
+      if (unsubA) { unsubA(); unsubA = null; }
       if (user) {
         uid = user.uid;
         $("email").textContent = user.email || "";

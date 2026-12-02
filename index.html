@@ -133,6 +133,15 @@
   /* Resumen */
   .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
   .cell { display: grid; gap: 4px; min-width: 0; }
+  .resumen { display: grid; gap: 14px; margin-top: 14px; }
+  .hero { display: grid; gap: 4px; }
+  .hero-val { font-family: "Space Grotesk", Inter, sans-serif; font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; row-gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; grid-row: span 2; }
+  .chip .label { letter-spacing: 0; font-size: 12px; text-transform: none; }
+  .chip span.num { font-size: 16px; font-weight: 600; grid-column: 2; }
+  .chip[hidden] { display: none !important; }
   .cell .val { font-family: "Space Grotesk", Inter, sans-serif; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .cell .val.sm { font-size: 15px; }
   .foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -302,16 +311,17 @@
         <h2 id="t-resumen">Cómputo del mes</h2>
         <button class="btn ghost" id="btn-csv" type="button">Exportar CSV</button>
       </div>
-      <div class="summary">
-        <div class="cell"><span class="label">Trabajadas</span><span class="val num" id="s-trab">0 h</span></div>
-        <div class="cell"><span class="label">Normal</span><span class="val num" id="s-norm">0 h</span></div>
-        <div class="cell"><span class="label">Extra normal</span><span class="val num" id="s-ext">0 h</span></div>
-        <div class="cell"><span class="label">Nocturna</span><span class="val num" id="s-noc">0 h</span></div>
-        <div class="cell"><span class="label">Sábado</span><span class="val num" id="s-sab">0 h</span></div>
-        <div class="cell"><span class="label">Domingo y festivo</span><span class="val num" id="s-fest">0 h</span></div>
-        <div class="cell"><span class="label">Ausencias</span><span class="val num sm" id="s-aus">0</span></div>
-        <div class="cell"><span class="label">Saldo del mes</span><span class="val num" id="s-mes">0 h</span></div>
-        <div class="cell"><span class="label">Saldo total</span><span class="val num" id="s-total">0 h</span></div>
+      <div class="resumen">
+        <div class="hero">
+          <span class="label">Horas trabajadas</span>
+          <span class="hero-val num" id="s-trab">0 h</span>
+        </div>
+        <div class="extras">
+          <div class="chip" id="c-ext"><i style="background:var(--c-extra)"></i><span class="label">Extra normal</span><span class="num" id="s-ext">0 h</span></div>
+          <div class="chip" id="c-noc"><i style="background:var(--c-noct)"></i><span class="label">Nocturna</span><span class="num" id="s-noc">0 h</span></div>
+          <div class="chip" id="c-sab"><i style="background:var(--c-sab)"></i><span class="label">Sábado</span><span class="num" id="s-sab">0 h</span></div>
+          <div class="chip" id="c-fest"><i style="background:var(--c-fest)"></i><span class="label">Domingo y festivo</span><span class="num" id="s-fest">0 h</span></div>
+        </div>
       </div>
       <div class="foot small muted" id="s-pie"></div>
     </section>
@@ -813,16 +823,16 @@
       dias++; norm += c.normal; ext += c.extra; noct += c.noct; fest += c.fest; sab += c.sab; trab += c.worked; saldoMes += c.saldo;
     }
     // Saldo total también debe incluir días de ausencia (saldo 0) y excluir abiertos: ya queda incluido.
+    // Horas trabajadas y, debajo, solo los tipos de horas extra que existan.
     $("s-trab").textContent = hTxt(trab);
-    $("s-norm").textContent = hTxt(norm);
     $("s-ext").textContent = hTxt(ext);
     $("s-noc").textContent = hTxt(noct);
-    $("s-fest").textContent = hTxt(fest);
     $("s-sab").textContent = hTxt(sab);
-    const nAus = aus.vacaciones + aus.permiso + aus.baja + aus.otra;
-    $("s-aus").textContent = `${nAus} días`;
-    const sm = $("s-mes"); sm.textContent = hTxt(saldoMes, true); sm.className = `val num ${saldoMes >= 0 ? "pos" : "neg"}`;
-    const st = $("s-total"); st.textContent = hTxt(saldoTot, true); st.className = `val num ${saldoTot >= 0 ? "pos" : "neg"}`;
+    $("s-fest").textContent = hTxt(fest);
+    $("c-ext").hidden = ext === 0;
+    $("c-noc").hidden = noct === 0;
+    $("c-sab").hidden = sab === 0;
+    $("c-fest").hidden = fest === 0;
     const extra = [];
     if (faltas) extra.push(`sin fichaje ${faltas}`);
     if (aus.vacaciones) extra.push(`vacaciones ${aus.vacaciones}`);
